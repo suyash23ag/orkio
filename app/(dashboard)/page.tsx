@@ -43,7 +43,7 @@ export default async function Page() {
           <form action={createWorkflow}>
             <Button type="submit" size="lg">
               <Plus data-icon="inline-start" />
-              New workflow
+              Create JECRC Dean Workflow
             </Button>
           </form>
         </EmptyContent>
