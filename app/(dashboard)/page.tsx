@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { createWorkflowAction } from "@/features/workflows/actions"
+import { generateSlug } from "@/features/workflows/lib/generate-slug"
 import {
   Empty,
   EmptyContent,
@@ -20,7 +21,8 @@ export default async function Page() {
     redirect("/sign-in")
   }
 
-  const createWorkflow = createWorkflowAction.bind(
+  const createWorkflow = createWorkflowAction.bind(null, generateSlug())
+  const createJecrcWorkflow = createWorkflowAction.bind(
     null,
     "Find JECRC University & College Deans"
   )
@@ -43,6 +45,11 @@ export default async function Page() {
           <form action={createWorkflow}>
             <Button type="submit" size="lg">
               <Plus data-icon="inline-start" />
+              New workflow
+            </Button>
+          </form>
+          <form action={createJecrcWorkflow}>
+            <Button type="submit" variant="outline" size="sm">
               Create JECRC Dean Workflow
             </Button>
           </form>
