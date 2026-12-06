@@ -29,9 +29,76 @@ const initialNodes: StepNodeType[] = [
       values: {},
     },
   },
+  {
+    id: "open-url",
+    type: "step",
+    position: { x: 260, y: 0 },
+    data: {
+      type: "open-url",
+      kind: "action",
+      title: "Open JECRC University",
+      values: { url: "https://jecrcuniversity.edu.in/programs/" },
+    },
+  },
+  {
+    id: "extract-university-deans",
+    type: "step",
+    position: { x: 560, y: 0 },
+    data: {
+      type: "extract",
+      kind: "action",
+      title: "Extract University Deans",
+      values: {
+        instruction:
+          "Extract every school name, dean name, designation, and official email shown on this JECRC University Programs page. Return the results as a structured list.",
+      },
+    },
+  },
+  {
+    id: "open-college-directory",
+    type: "step",
+    position: { x: 860, y: 0 },
+    data: {
+      type: "open-url",
+      kind: "action",
+      title: "Open JECRC College Directory",
+      values: { url: "https://jecrcfoundation.com/search/registrar/" },
+    },
+  },
+  {
+    id: "extract-college-dean",
+    type: "step",
+    position: { x: 1160, y: 0 },
+    data: {
+      type: "extract",
+      kind: "action",
+      title: "Extract College Dean",
+      values: {
+        instruction:
+          "Extract the dean name, dean role, phone number, principal name, and official contact details from this JECRC College directory page. Return the results as a structured list.",
+      },
+    },
+  },
 ]
 
-const initialEdges: Edge[] = []
+const initialEdges: Edge[] = [
+  { id: "start-to-open-url", source: "start", target: "open-url" },
+  {
+    id: "open-url-to-extract-university-deans",
+    source: "open-url",
+    target: "extract-university-deans",
+  },
+  {
+    id: "extract-university-deans-to-open-college-directory",
+    source: "extract-university-deans",
+    target: "open-college-directory",
+  },
+  {
+    id: "open-college-directory-to-extract-college-dean",
+    source: "open-college-directory",
+    target: "extract-college-dean",
+  },
+]
 
 interface WorkflowShellProps {
   workflowId: string

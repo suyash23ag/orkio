@@ -4,7 +4,6 @@ import { redirect } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { createWorkflowAction } from "@/features/workflows/actions"
-import { generateSlug } from "@/features/workflows/lib/generate-slug"
 import {
   Empty,
   EmptyContent,
@@ -21,7 +20,10 @@ export default async function Page() {
     redirect("/sign-in")
   }
 
-  const createWorkflow = createWorkflowAction.bind(null, generateSlug())
+  const createWorkflow = createWorkflowAction.bind(
+    null,
+    "Find JECRC University & College Deans"
+  )
 
   return (
     <div className="flex min-h-svh bg-background">
