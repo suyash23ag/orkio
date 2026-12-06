@@ -100,22 +100,49 @@ const initialEdges: Edge[] = [
   },
 ]
 
+const genericInitialNodes: StepNodeType[] = [
+  {
+    id: "start",
+    type: "step",
+    position: { x: 0, y: 0 },
+    data: {
+      type: "start",
+      kind: "trigger",
+      title: "Start",
+      values: {},
+    },
+  },
+]
+
 interface WorkflowShellProps {
   workflowId: string
   initialGraph?: WorkflowGraph
+  workflowName: string
 }
 
-export function WorkflowShell({ workflowId, initialGraph }: WorkflowShellProps) {
+export function WorkflowShell({
+  workflowId,
+  initialGraph,
+  workflowName,
+}: WorkflowShellProps) {
+  const isJecrcWorkflow =
+    workflowName === "Find JECRC University & College Deans"
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, onDelete } =
     useLiveblocksFlow<StepNodeType, Edge>({
       suspense: true,
       nodes: {
-        initial:
-          initialGraph?.nodes?.length ? initialGraph.nodes : initialNodes,
+        initial: initialGraph?.nodes?.length
+          ? initialGraph.nodes
+          : isJecrcWorkflow
+            ? initialNodes
+            : genericInitialNodes,
       },
       edges: {
-        initial:
-          initialGraph?.edges?.length ? initialGraph.edges : initialEdges,
+        initial: initialGraph?.edges?.length
+          ? initialGraph.edges
+          : isJecrcWorkflow
+            ? initialEdges
+            : [],
       },
     })
 

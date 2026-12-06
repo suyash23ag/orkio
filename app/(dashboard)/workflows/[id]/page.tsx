@@ -47,7 +47,11 @@ export default async function Page({
         publicAccessToken={publicAccessToken}
         nodes={workflow.graph?.nodes ?? []}
       >        
-          <WorkflowShell workflowId={id} initialGraph={workflow.graph ?? undefined} />
+          <WorkflowShell
+            workflowId={id}
+            workflowName={workflow.name}
+            initialGraph={workflow.graph ?? undefined}
+          />
           </WorkflowRunsProvider>
         </ReactFlowProvider>
       

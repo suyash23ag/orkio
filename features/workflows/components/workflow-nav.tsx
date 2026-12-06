@@ -7,9 +7,8 @@ import { useState, useTransition } from "react"
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarSeparator, useSidebar } from "@/components/ui/sidebar"
+import { generateSlug } from "@/features/workflows/lib/generate-slug"
 import type { Workflow } from "@/lib/db/schema"
-
-const JECRC_WORKFLOW_NAME = "Find JECRC University & College Deans"
 
 interface WorkflowNavProps {
   workflows: Workflow[]
@@ -55,7 +54,7 @@ export function WorkflowNav({ workflows, onCreateWorkflow, onRenameWorkflow }: W
   const [isPending, startTransition] = useTransition()
   const handleCreateWorkflow = () =>
     startTransition(async () => {
-      await onCreateWorkflow(JECRC_WORKFLOW_NAME)
+      await onCreateWorkflow(generateSlug())
     })
   const items = workflows.map((workflow) => <SidebarMenuItem key={workflow.id}><WorkflowItem workflow={workflow} active={pathname === `/workflows/${workflow.id}`} onRenameWorkflow={onRenameWorkflow} /></SidebarMenuItem>)
 
