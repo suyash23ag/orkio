@@ -71,6 +71,14 @@ export async function deleteWorkflow(orgId: string, id: string) {
     .where(and(eq(workflows.id, id), eq(workflows.orgId, orgId)))
 }
 
+export async function listWorkflowsByName(orgId: string, name: string) {
+  return db
+    .select({ id: workflows.id })
+    .from(workflows)
+    .where(and(eq(workflows.orgId, orgId), eq(workflows.name, name)))
+    .orderBy(desc(workflows.createdAt))
+}
+
 export async function recordWorkflowStepEvidence(input: {
   orgId: string
   workflowId: string

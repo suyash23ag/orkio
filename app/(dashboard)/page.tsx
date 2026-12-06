@@ -22,10 +22,6 @@ export default async function Page() {
   }
 
   const createWorkflow = createWorkflowAction.bind(null, generateSlug())
-  const createJecrcWorkflow = createWorkflowAction.bind(
-    null,
-    "Find JECRC University & College Deans"
-  )
 
   return (
     <div className="flex min-h-svh bg-background">
@@ -46,11 +42,6 @@ export default async function Page() {
             <Button type="submit" size="lg">
               <Plus data-icon="inline-start" />
               New workflow
-            </Button>
-          </form>
-          <form action={createJecrcWorkflow}>
-            <Button type="submit" variant="outline" size="sm">
-              Create JECRC Dean Workflow
             </Button>
           </form>
         </EmptyContent>

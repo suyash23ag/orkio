@@ -1,6 +1,6 @@
 "use client"
 
-import { Check, Pencil, Plus, Workflow as WorkflowIcon, X } from "lucide-react"
+import { Check, Pencil, Plus, Trash2, Workflow as WorkflowIcon, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState, useTransition } from "react"
@@ -13,6 +13,7 @@ import type { Workflow } from "@/lib/db/schema"
 interface WorkflowNavProps {
   workflows: Workflow[]
   onCreateWorkflow: (name: string) => Promise<void>
+  onRemoveJecrcWorkflows: () => Promise<void>
   onRenameWorkflow: (workflowId: string, name: string) => Promise<void>
 }
 
@@ -48,7 +49,7 @@ function WorkflowItem({ workflow, active, onRenameWorkflow }: { workflow: Workfl
   </div>
 }
 
-export function WorkflowNav({ workflows, onCreateWorkflow, onRenameWorkflow }: WorkflowNavProps) {
+export function WorkflowNav({ workflows, onCreateWorkflow, onRemoveJecrcWorkflows, onRenameWorkflow }: WorkflowNavProps) {
   const { state } = useSidebar()
   const pathname = usePathname()
   const [isPending, startTransition] = useTransition()
@@ -56,9 +57,17 @@ export function WorkflowNav({ workflows, onCreateWorkflow, onRenameWorkflow }: W
     startTransition(async () => {
       await onCreateWorkflow(generateSlug())
     })
+  const jecrcWorkflowCount = workflows.filter(
+    (workflow) => workflow.name === "Find JECRC University & College Deans"
+  ).length
+  const hasJecrcDuplicates = jecrcWorkflowCount > 1
+  const handleRemoveJecrcWorkflows = () =>
+    startTransition(async () => {
+      await onRemoveJecrcWorkflows()
+    })
   const items = workflows.map((workflow) => <SidebarMenuItem key={workflow.id}><WorkflowItem workflow={workflow} active={pathname === `/workflows/${workflow.id}`} onRenameWorkflow={onRenameWorkflow} /></SidebarMenuItem>)
 
   if (state === "collapsed") return <SidebarGroup><SidebarMenu><SidebarMenuItem><Popover><PopoverTrigger asChild><SidebarMenuButton><WorkflowIcon /><span>Workflows</span></SidebarMenuButton></PopoverTrigger><PopoverContent side="right" align="start"><SidebarMenu><SidebarMenuItem><SidebarMenuButton disabled={isPending} onClick={handleCreateWorkflow}><Plus /><span>New workflow</span></SidebarMenuButton></SidebarMenuItem></SidebarMenu><SidebarSeparator /><SidebarMenu>{items}</SidebarMenu></PopoverContent></Popover></SidebarMenuItem></SidebarMenu></SidebarGroup>
 
-  return <SidebarGroup className="pt-2"><SidebarGroupLabel className="h-7 px-2 text-[11px]">Workflows</SidebarGroupLabel><SidebarGroupAction aria-label="Create workflow" title="Create workflow" disabled={isPending} onClick={handleCreateWorkflow}><Plus /></SidebarGroupAction><SidebarGroupContent><SidebarMenu>{items}</SidebarMenu></SidebarGroupContent></SidebarGroup>
+  return <SidebarGroup className="pt-2"><SidebarGroupLabel className="h-7 px-2 text-[11px]">Workflows</SidebarGroupLabel><SidebarGroupAction aria-label="Create workflow" title="Create workflow" disabled={isPending} onClick={handleCreateWorkflow}><Plus /></SidebarGroupAction><SidebarGroupContent><SidebarMenu>{hasJecrcDuplicates && <SidebarMenuItem><SidebarMenuButton disabled={isPending} onClick={handleRemoveJecrcWorkflows} size="sm" className="h-7 px-2 text-xs text-destructive"><Trash2 /><span>Remove duplicate JECRC workflows</span></SidebarMenuButton></SidebarMenuItem>}{items}</SidebarMenu></SidebarGroupContent></SidebarGroup>
 }

@@ -8,7 +8,14 @@ import { redirect } from "next/navigation"
 import type { runWorkflowTask } from "./tasks/run-workflow"
 import { liveblocks } from "@/lib/liveblocks"
 
-import { createWorkflow, deleteWorkflow, getWorkflow, renameWorkflow, saveWorkflowGraph } from "./data"
+import {
+  createWorkflow,
+  deleteWorkflow,
+  getWorkflow,
+  listWorkflowsByName,
+  renameWorkflow,
+  saveWorkflowGraph,
+} from "./data"
 import {WorkflowGraph} from "@/lib/db/schema"
 
 export async function createWorkflowAction(name: string) {
@@ -53,6 +60,28 @@ export async function deleteWorkflowAction(workflowId: string) {
 
   revalidatePath("/workflows", "layout")
   redirect("/")
+}
+
+export async function removeJecrcWorkflowsAction() {
+  const { orgId } = await auth()
+
+  if (!orgId) {
+    throw new Error("No active organization")
+  }
+
+  const matches = await listWorkflowsByName(
+    orgId,
+    "Find JECRC University & College Deans"
+  )
+
+  const duplicates = matches.slice(1)
+
+  for (const workflow of duplicates) {
+    await liveblocks.deleteRoom(workflow.id)
+    await deleteWorkflow(orgId, workflow.id)
+  }
+
+  revalidatePath("/", "layout")
 }
 
 export async function renameWorkflowAction(workflowId: string, name: string) {
