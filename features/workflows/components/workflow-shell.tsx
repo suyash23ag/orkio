@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/resizable"
 import type { Edge, OnConnect } from "@xyflow/react"
 import { useLiveblocksFlow } from "@liveblocks/react-flow"
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { Canvas } from "@/features/workflows/components/canvas"
 import { RightSidebar } from "@/features/workflows/components/right-sidebar"
 import { ConsolePanel } from "@/features/workflows/components/console-panel"
@@ -114,6 +114,13 @@ const genericInitialNodes: StepNodeType[] = [
   },
 ]
 
+const jecrcTemplateNodeIds = new Set([
+  "open-url",
+  "extract-university-deans",
+  "open-college-directory",
+  "extract-college-dean",
+])
+
 interface WorkflowShellProps {
   workflowId: string
   initialGraph?: WorkflowGraph
@@ -127,6 +134,7 @@ export function WorkflowShell({
 }: WorkflowShellProps) {
   const isJecrcWorkflow =
     workflowName === "Find JECRC University & College Deans"
+  const hasCleanedStaleRoom = useRef(false)
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, onDelete } =
     useLiveblocksFlow<StepNodeType, Edge>({
       suspense: true,
@@ -149,7 +157,36 @@ export function WorkflowShell({
   // Hydrate an existing default room from the saved database graph. Rooms
   // created before the graph was persisted can contain only Start.
   useEffect(() => {
-    if (!initialGraph?.nodes?.length || nodes.length > 1) return
+    if (isJecrcWorkflow) return
+
+    // A room may have been created before the generic workflow template was
+    // introduced and still contain the JECRC starter nodes in Liveblocks.
+    // Clear that stale room state for non-JECRC workflows.
+    if (!initialGraph?.nodes?.length) {
+      if (hasCleanedStaleRoom.current) return
+      hasCleanedStaleRoom.current = true
+
+      const staleNodeChanges = nodes
+        .filter((node) => jecrcTemplateNodeIds.has(node.id))
+        .map((node) => ({ type: "remove" as const, id: node.id }))
+      const staleEdgeChanges = edges
+        .filter((edge) => edge.id.includes("jecrc") ||
+          edge.source === "open-url" ||
+          edge.target === "open-url" ||
+          edge.source === "extract-university-deans" ||
+          edge.target === "extract-university-deans" ||
+          edge.source === "open-college-directory" ||
+          edge.target === "open-college-directory" ||
+          edge.source === "extract-college-dean" ||
+          edge.target === "extract-college-dean")
+        .map((edge) => ({ type: "remove" as const, id: edge.id }))
+
+      if (staleNodeChanges.length) onNodesChange(staleNodeChanges)
+      if (staleEdgeChanges.length) onEdgesChange(staleEdgeChanges)
+      return
+    }
+
+    if (nodes.length > 1) return
 
     const savedNodeIds = new Set(initialGraph.nodes.map((node) => node.id))
     const nodeChanges = [
@@ -166,7 +203,14 @@ export function WorkflowShell({
 
     if (nodeChanges.length) onNodesChange(nodeChanges)
     if (edgeChanges.length) onEdgesChange(edgeChanges)
-  }, [edges, initialGraph, nodes, onEdgesChange, onNodesChange])
+  }, [
+    edges,
+    initialGraph,
+    isJecrcWorkflow,
+    nodes,
+    onEdgesChange,
+    onNodesChange,
+  ])
   const handleConnect: OnConnect = (connection) => {
     onConnect(connection)
 
