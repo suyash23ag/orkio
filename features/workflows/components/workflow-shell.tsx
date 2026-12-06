@@ -100,6 +100,156 @@ const initialEdges: Edge[] = [
   },
 ]
 
+const fresherOpeningNodes: StepNodeType[] = [
+  {
+    id: "start",
+    type: "step",
+    position: { x: 0, y: 0 },
+    data: { type: "start", kind: "trigger", title: "Start", values: {} },
+  },
+  {
+    id: "open-amazon-careers",
+    type: "step",
+    position: { x: 280, y: 0 },
+    data: {
+      type: "open-url",
+      kind: "action",
+      title: "Open Amazon Careers",
+      values: {
+        url: "https://www.amazon.jobs/en/search?category%5B%5D=software-development&country%5B%5D=IND&industry_experience=less_than_1_year&sort=recent",
+      },
+    },
+  },
+  {
+    id: "extract-amazon-openings",
+    type: "step",
+    position: { x: 580, y: 0 },
+    data: {
+      type: "extract",
+      kind: "action",
+      title: "Extract Amazon Openings",
+      values: {
+        instruction:
+          "Extract current India software jobs suitable for freshers or candidates with 0-1 years of experience. Return title, location, job ID, posted date, qualifications, and application URL.",
+      },
+    },
+  },
+  {
+    id: "open-microsoft-careers",
+    type: "step",
+    position: { x: 880, y: 0 },
+    data: {
+      type: "open-url",
+      kind: "action",
+      title: "Open Microsoft Careers",
+      values: {
+        url: "https://jobs.careers.microsoft.com/global/en/search?q=software%20engineer&lc=India",
+      },
+    },
+  },
+  {
+    id: "extract-microsoft-openings",
+    type: "step",
+    position: { x: 1180, y: 0 },
+    data: {
+      type: "extract",
+      kind: "action",
+      title: "Extract Microsoft Openings",
+      values: {
+        instruction:
+          "Extract current India software engineering roles marked for students, graduates, entry level, or 0-2 years. Return title, location, requisition ID, qualifications, and application URL.",
+      },
+    },
+  },
+  {
+    id: "open-google-careers",
+    type: "step",
+    position: { x: 1480, y: 0 },
+    data: {
+      type: "open-url",
+      kind: "action",
+      title: "Open Google Careers",
+      values: {
+        url: "https://www.google.com/about/careers/applications/jobs/results/?q=software%20engineer&location=India",
+      },
+    },
+  },
+  {
+    id: "extract-google-openings",
+    type: "step",
+    position: { x: 1780, y: 0 },
+    data: {
+      type: "extract",
+      kind: "action",
+      title: "Extract Google Openings",
+      values: {
+        instruction:
+          "Extract current India software roles suitable for students, new graduates, or early-career candidates. Return title, location, job ID, qualifications, and application URL.",
+      },
+    },
+  },
+  {
+    id: "open-adobe-careers",
+    type: "step",
+    position: { x: 2080, y: 0 },
+    data: {
+      type: "open-url",
+      kind: "action",
+      title: "Open Adobe Careers",
+      values: {
+        url: "https://careers.adobe.com/us/en/search-results?keywords=software%20engineer&location=India",
+      },
+    },
+  },
+  {
+    id: "extract-adobe-openings",
+    type: "step",
+    position: { x: 2380, y: 0 },
+    data: {
+      type: "extract",
+      kind: "action",
+      title: "Extract Adobe Openings",
+      values: {
+        instruction:
+          "Extract current India software engineering roles suitable for freshers, graduates, interns, or early-career candidates. Return title, location, job ID, qualifications, and application URL.",
+      },
+    },
+  },
+  {
+    id: "open-salesforce-careers",
+    type: "step",
+    position: { x: 2680, y: 0 },
+    data: {
+      type: "open-url",
+      kind: "action",
+      title: "Open Salesforce Careers",
+      values: {
+        url: "https://careers.salesforce.com/en/jobs/?search=software%20engineer&location=India",
+      },
+    },
+  },
+  {
+    id: "extract-salesforce-openings",
+    type: "step",
+    position: { x: 2980, y: 0 },
+    data: {
+      type: "extract",
+      kind: "action",
+      title: "Extract Salesforce Openings",
+      values: {
+        instruction:
+          "Extract current India software roles suitable for freshers, graduates, interns, or early-career candidates. Return title, location, job ID, qualifications, and application URL.",
+      },
+    },
+  },
+]
+
+const fresherOpeningEdges: Edge[] = fresherOpeningNodes.slice(1).map((node, index) => ({
+  id: `fresher-opening-${index}`,
+  source: fresherOpeningNodes[index].id,
+  target: node.id,
+}))
+
 const genericInitialNodes: StepNodeType[] = [
   {
     id: "start",
@@ -134,6 +284,8 @@ export function WorkflowShell({
 }: WorkflowShellProps) {
   const isJecrcWorkflow =
     workflowName === "Find JECRC University & College Deans"
+  const isFresherOpeningWorkflow =
+    workflowName === "Top 5 Software Companies – Fresher Openings"
   const hasCleanedStaleRoom = useRef(false)
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, onDelete } =
     useLiveblocksFlow<StepNodeType, Edge>({
@@ -143,6 +295,8 @@ export function WorkflowShell({
           ? initialGraph.nodes
           : isJecrcWorkflow
             ? initialNodes
+            : isFresherOpeningWorkflow
+              ? fresherOpeningNodes
             : genericInitialNodes,
       },
       edges: {
@@ -150,6 +304,8 @@ export function WorkflowShell({
           ? initialGraph.edges
           : isJecrcWorkflow
             ? initialEdges
+            : isFresherOpeningWorkflow
+              ? fresherOpeningEdges
             : [],
       },
     })

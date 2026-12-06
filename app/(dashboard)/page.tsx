@@ -22,6 +22,10 @@ export default async function Page() {
   }
 
   const createWorkflow = createWorkflowAction.bind(null, generateSlug())
+  const createFresherWorkflow = createWorkflowAction.bind(
+    null,
+    "Top 5 Software Companies – Fresher Openings"
+  )
 
   return (
     <div className="flex min-h-svh bg-background">
@@ -42,6 +46,11 @@ export default async function Page() {
             <Button type="submit" size="lg">
               <Plus data-icon="inline-start" />
               New workflow
+            </Button>
+          </form>
+          <form action={createFresherWorkflow}>
+            <Button type="submit" variant="outline" size="sm">
+              Find Top 5 Fresher Openings
             </Button>
           </form>
         </EmptyContent>
