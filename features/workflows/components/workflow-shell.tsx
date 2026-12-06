@@ -242,6 +242,22 @@ const fresherOpeningNodes: StepNodeType[] = [
       },
     },
   },
+  {
+    id: "email-fresher-openings",
+    type: "step",
+    position: { x: 3280, y: 0 },
+    data: {
+      type: "send-email",
+      kind: "action",
+      title: "Email Fresher Openings",
+      values: {
+        to: "suyashagarwal261@gmail.com",
+        subject: "Top 5 Software Companies - Fresher Openings",
+        body:
+          "Amazon:\n{{ extract-amazon-openings.extraction }}\n\nMicrosoft:\n{{ extract-microsoft-openings.extraction }}\n\nGoogle:\n{{ extract-google-openings.extraction }}\n\nAdobe:\n{{ extract-adobe-openings.extraction }}\n\nSalesforce:\n{{ extract-salesforce-openings.extraction }}",
+      },
+    },
+  },
 ]
 
 const fresherOpeningEdges: Edge[] = fresherOpeningNodes.slice(1).map((node, index) => ({
