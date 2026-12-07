@@ -3,7 +3,10 @@ import { Plus, Workflow } from "lucide-react"
 import { redirect } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
-import { createWorkflowAction } from "@/features/workflows/actions"
+import {
+  createResearchWorkflowsAction,
+  createWorkflowAction,
+} from "@/features/workflows/actions"
 import { generateSlug } from "@/features/workflows/lib/generate-slug"
 import {
   Empty,
@@ -78,6 +81,11 @@ export default async function Page() {
           <form action={createDigitalMarketingWorkflow}>
             <Button type="submit" variant="outline" size="sm">
               Find Digital Marketing Companies
+            </Button>
+          </form>
+          <form action={createResearchWorkflowsAction}>
+            <Button type="submit" variant="secondary" size="sm">
+              Add All Research Workflows Separately
             </Button>
           </form>
         </EmptyContent>

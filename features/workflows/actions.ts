@@ -84,6 +84,30 @@ export async function removeJecrcWorkflowsAction() {
   revalidatePath("/", "layout")
 }
 
+export async function createResearchWorkflowsAction() {
+  const { orgId } = await auth()
+
+  if (!orgId) {
+    throw new Error("No active organization")
+  }
+
+  const names = [
+    "Top 5 Software Companies – Fresher Openings",
+    "JECRC University Courses & Fee Structure",
+    "Top 5 AI Models in the Market",
+    "Top Digital Marketing Companies",
+  ]
+
+  for (const name of names) {
+    const matches = await listWorkflowsByName(orgId, name)
+    if (matches.length === 0) {
+      await createWorkflow(orgId, name)
+    }
+  }
+
+  revalidatePath("/", "layout")
+}
+
 export async function renameWorkflowAction(workflowId: string, name: string) {
   const { orgId } = await auth()
   const trimmedName = name.trim()
