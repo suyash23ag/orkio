@@ -22,9 +22,15 @@ export function validateStepInputs(type: NodeType, values: Record<string, string
   }
 
   if (type === "send-email") {
-    const recipient = values.to?.trim() ?? ""
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
-      return { ok: false, message: "Send Email requires one valid recipient email address." }
+    const recipients = (values.to ?? "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean)
+    if (
+      recipients.length === 0 ||
+      recipients.some((recipient) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient))
+    ) {
+      return { ok: false, message: "Send Email requires valid recipient email addresses." }
     }
     if (!hasText(values.subject)) return { ok: false, message: "Send Email requires a subject." }
     if (!hasText(values.body)) return { ok: false, message: "Send Email requires a non-empty body." }
