@@ -26,6 +26,18 @@ export default async function Page() {
     null,
     "Top 5 Software Companies – Fresher Openings"
   )
+  const createCourseFeeWorkflow = createWorkflowAction.bind(
+    null,
+    "JECRC University Courses & Fee Structure"
+  )
+  const createAiModelWorkflow = createWorkflowAction.bind(
+    null,
+    "Top 5 AI Models in the Market"
+  )
+  const createDigitalMarketingWorkflow = createWorkflowAction.bind(
+    null,
+    "Top Digital Marketing Companies"
+  )
 
   return (
     <div className="flex min-h-svh bg-background">
@@ -51,6 +63,21 @@ export default async function Page() {
           <form action={createFresherWorkflow}>
             <Button type="submit" variant="outline" size="sm">
               Find Top 5 Fresher Openings
+            </Button>
+          </form>
+          <form action={createCourseFeeWorkflow}>
+            <Button type="submit" variant="outline" size="sm">
+              Find JECRC Courses &amp; Fees
+            </Button>
+          </form>
+          <form action={createAiModelWorkflow}>
+            <Button type="submit" variant="outline" size="sm">
+              Compare Top 5 AI Models
+            </Button>
+          </form>
+          <form action={createDigitalMarketingWorkflow}>
+            <Button type="submit" variant="outline" size="sm">
+              Find Digital Marketing Companies
             </Button>
           </form>
         </EmptyContent>

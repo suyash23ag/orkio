@@ -251,7 +251,7 @@ const fresherOpeningNodes: StepNodeType[] = [
       kind: "action",
       title: "Email Fresher Openings",
       values: {
-        to: "suyashagarwal261@gmail.com",
+        to: "suyashagarwal261@gmail.com, mohit.parashar@jecrcu.edu.in",
         subject: "Top 5 Software Companies - Fresher Openings",
         body:
           "Amazon:\n{{ extract-amazon-openings.extraction }}\n\nMicrosoft:\n{{ extract-microsoft-openings.extraction }}\n\nGoogle:\n{{ extract-google-openings.extraction }}\n\nAdobe:\n{{ extract-adobe-openings.extraction }}\n\nSalesforce:\n{{ extract-salesforce-openings.extraction }}",
@@ -265,6 +265,140 @@ const fresherOpeningEdges: Edge[] = fresherOpeningNodes.slice(1).map((node, inde
   source: fresherOpeningNodes[index].id,
   target: node.id,
 }))
+
+const researchRecipients =
+  "suyashagarwal261@gmail.com, mohit.parashar@jecrcu.edu.in"
+
+function makeResearchWorkflow({
+  prefix,
+  title,
+  pages,
+  emailSubject,
+  emailBody,
+}: {
+  prefix: string
+  title: string
+  pages: Array<{ label: string; url: string; instruction: string }>
+  emailSubject: string
+  emailBody: string
+}): [StepNodeType[], Edge[]] {
+  const start: StepNodeType = {
+    id: `${prefix}-start`,
+    type: "step",
+    position: { x: 0, y: 0 },
+    data: { type: "start", kind: "trigger", title: "Start", values: {} },
+  }
+  const pageNodes = pages.flatMap((page, index) => {
+    const openId = `${prefix}-open-${index}`
+    const extractId = `${prefix}-extract-${index}`
+    return [
+      {
+        id: openId,
+        type: "step",
+        position: { x: 300 + index * 300, y: 0 },
+        data: {
+          type: "open-url",
+          kind: "action",
+          title: `Open ${page.label}`,
+          values: { url: page.url },
+        },
+      },
+      {
+        id: extractId,
+        type: "step",
+        position: { x: 300 + index * 300, y: 220 },
+        data: {
+          type: "extract",
+          kind: "action",
+          title: `Extract ${page.label}`,
+          values: { instruction: page.instruction },
+        },
+      },
+    ] as StepNodeType[]
+  })
+  const email: StepNodeType = {
+    id: `${prefix}-email`,
+    type: "step",
+    position: { x: 300 + pages.length * 300, y: 220 },
+    data: {
+      type: "send-email",
+      kind: "action",
+      title: `Email ${title}`,
+      values: {
+        to: researchRecipients,
+        subject: emailSubject,
+        body: emailBody,
+      },
+    },
+  }
+  const nodes = [start, ...pageNodes, email]
+  const edges: Edge[] = []
+  let previousId = start.id
+  for (let index = 0; index < pages.length; index += 1) {
+    const openId = `${prefix}-open-${index}`
+    const extractId = `${prefix}-extract-${index}`
+    edges.push(
+      { id: `${prefix}-edge-open-${index}`, source: previousId, target: openId },
+      { id: `${prefix}-edge-extract-${index}`, source: openId, target: extractId },
+    )
+    previousId = extractId
+  }
+  edges.push({ id: `${prefix}-edge-email`, source: previousId, target: email.id })
+  return [nodes, edges]
+}
+
+const [courseFeeNodes, courseFeeEdges] = makeResearchWorkflow({
+  prefix: "jecrc-course-fee",
+  title: "JECRC Course & Fee Details",
+  pages: [
+    {
+      label: "JECRC University Courses",
+      url: "https://jecrcuniversity.edu.in/programs/",
+      instruction:
+        "Extract all current JECRC University schools, programs, specializations, durations, eligibility requirements, and official source links.",
+    },
+    {
+      label: "JECRC University Fees",
+      url: "https://jecrcuniversity.edu.in/fee/",
+      instruction:
+        "Extract the current 2026-27 fee structure for every course, including tuition fee, other fee, annual fee, admission/alumni fee, installments, and duration. Return a clean table.",
+    },
+  ],
+  emailSubject: "JECRC University Courses and Fee Structure",
+  emailBody:
+    "Courses:\n{{ jecrc-course-fee-extract-0.extraction }}\n\nFees:\n{{ jecrc-course-fee-extract-1.extraction }}",
+})
+
+const [aiModelNodes, aiModelEdges] = makeResearchWorkflow({
+  prefix: "top-ai-models",
+  title: "Top 5 AI Models",
+  pages: [
+    {
+      label: "AI Model Market Research",
+      url: "https://www.google.com/search?q=top+5+AI+models+in+the+market+2026+official+sources",
+      instruction:
+        "Identify the five leading currently available AI models in the market. Verify each model against its official provider page and return provider, model name, strengths, context window if available, pricing link, and official source URL. Clearly label the ranking as an informed current comparison, not an official universal ranking.",
+    },
+  ],
+  emailSubject: "Top 5 AI Models in the Market",
+  emailBody: "AI model comparison:\n{{ top-ai-models-extract-0.extraction }}",
+})
+
+const [digitalMarketingNodes, digitalMarketingEdges] = makeResearchWorkflow({
+  prefix: "digital-marketing-companies",
+  title: "Top Digital Marketing Companies",
+  pages: [
+    {
+      label: "Digital Marketing Company Research",
+      url: "https://www.google.com/search?q=top+digital+marketing+companies+India+2026+official+websites",
+      instruction:
+        "Identify ten leading digital marketing companies in India from current reputable sources. For each, extract company name, city, services, industries served, official website, and evidence/source link. Explain that there is no single official ranking and show the selection criteria.",
+    },
+  ],
+  emailSubject: "Top Digital Marketing Companies in India",
+  emailBody:
+    "Digital marketing companies:\n{{ digital-marketing-companies-extract-0.extraction }}",
+})
 
 const genericInitialNodes: StepNodeType[] = [
   {
@@ -302,6 +436,11 @@ export function WorkflowShell({
     workflowName === "Find JECRC University & College Deans"
   const isFresherOpeningWorkflow =
     workflowName === "Top 5 Software Companies – Fresher Openings"
+  const isCourseFeeWorkflow =
+    workflowName === "JECRC University Courses & Fee Structure"
+  const isAiModelWorkflow = workflowName === "Top 5 AI Models in the Market"
+  const isDigitalMarketingWorkflow =
+    workflowName === "Top Digital Marketing Companies"
   const hasCleanedStaleRoom = useRef(false)
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, onDelete } =
     useLiveblocksFlow<StepNodeType, Edge>({
@@ -313,6 +452,12 @@ export function WorkflowShell({
             ? initialNodes
             : isFresherOpeningWorkflow
               ? fresherOpeningNodes
+              : isCourseFeeWorkflow
+                ? courseFeeNodes
+                : isAiModelWorkflow
+                  ? aiModelNodes
+                  : isDigitalMarketingWorkflow
+                    ? digitalMarketingNodes
             : genericInitialNodes,
       },
       edges: {
@@ -322,6 +467,12 @@ export function WorkflowShell({
             ? initialEdges
             : isFresherOpeningWorkflow
               ? fresherOpeningEdges
+              : isCourseFeeWorkflow
+                ? courseFeeEdges
+                : isAiModelWorkflow
+                  ? aiModelEdges
+                  : isDigitalMarketingWorkflow
+                    ? digitalMarketingEdges
             : [],
       },
     })
