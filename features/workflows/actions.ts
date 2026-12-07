@@ -82,6 +82,7 @@ export async function removeJecrcWorkflowsAction() {
   }
 
   revalidatePath("/", "layout")
+  redirect("/")
 }
 
 export async function createResearchWorkflowsAction() {
@@ -106,6 +107,7 @@ export async function createResearchWorkflowsAction() {
   }
 
   revalidatePath("/", "layout")
+  redirect("/")
 }
 
 export async function renameWorkflowAction(workflowId: string, name: string) {
